@@ -28,13 +28,15 @@ class Settings:
 
     @classmethod
     def from_env(cls) -> "Settings":
+        default_db = (
+            "sqlite:////tmp/avatarx.db"
+            if os.getenv("VERCEL")
+            else f"sqlite:///{(BASE_DIR / 'avatarx.db').as_posix()}"
+        )
         return cls(
             host=os.getenv("BACKEND_HOST", "0.0.0.0"),
             port=int(os.getenv("BACKEND_PORT", "8000")),
-            database_url=os.getenv(
-                "DATABASE_URL",
-                f"sqlite:///{(BASE_DIR / 'avatarx.db').as_posix()}",
-            ),
+            database_url=os.getenv("DATABASE_URL", default_db),
             vision_service_url=os.getenv("VISION_SERVICE_URL", "http://localhost:8001").rstrip("/"),
             geo_service_url=os.getenv("GEO_SERVICE_URL", "http://localhost:8002").rstrip("/"),
             service_timeout_seconds=float(os.getenv("SERVICE_TIMEOUT_SECONDS", "2.5")),

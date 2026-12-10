@@ -1,10 +1,14 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "services": {
-    "app": {
-      "root": ".",
+    "frontend": {
+      "root": "frontend-ui",
+      "framework": "vite"
+    },
+    "backend": {
+      "root": "backend-api",
       "runtime": "python",
-      "entrypoint": "index:app",
+      "entrypoint": "main:app",
       "bindings": [
         {
           "type": "service",
@@ -22,9 +26,21 @@
   },
   "rewrites": [
     {
+      "source": "/api/(.*)",
+      "destination": {
+        "service": "backend"
+      }
+    },
+    {
+      "source": "/health",
+      "destination": {
+        "service": "backend"
+      }
+    },
+    {
       "source": "/(.*)",
       "destination": {
-        "service": "app"
+        "service": "frontend"
       }
     }
   ]

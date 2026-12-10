@@ -7,10 +7,16 @@ import {
   MOCK_SCANNER_EVENTS,
 } from '../data/mockData';
 
-export const API_BASE_URL = (import.meta.env.VITE_API_URL || 'http://localhost:8000').replace(/\/+$/, '');
+const DEFAULT_API_BASE =
+  typeof window !== 'undefined' && !['localhost', '127.0.0.1'].includes(window.location.hostname)
+    ? ''
+    : 'http://localhost:8000';
+
+export const API_BASE_URL = (import.meta.env.VITE_API_URL || DEFAULT_API_BASE).replace(/\/+$/, '');
 
 export function getAlertsWsUrl() {
-  const wsBase = API_BASE_URL.replace(/^http/i, 'ws');
+  const base = API_BASE_URL || (typeof window !== 'undefined' ? window.location.origin : 'http://localhost:8000');
+  const wsBase = base.replace(/^http/i, 'ws');
   return `${wsBase}/ws/alerts`;
 }
 
