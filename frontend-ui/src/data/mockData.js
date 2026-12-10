@@ -33,11 +33,11 @@ export const BIN_CONFIG = {
   White: {
     name: 'White Bin (Translucent)',
     category: 'Waste Sharps (Needles, Scalpels, Blades)',
-    badgeClass: 'bg-slate-100 text-slate-950 border-slate-300',
-    barClass: 'bg-slate-100',
-    borderClass: 'border-slate-200/70',
-    ringClass: 'ring-slate-200/40',
-    hex: '#f1f5f9',
+    badgeClass: 'bg-slate-100 text-[#1D1D1F] border-slate-300',
+    barClass: 'bg-slate-400',
+    borderClass: 'border-slate-300',
+    ringClass: 'ring-slate-300/60',
+    hex: '#475569',
     guide: [
       'NEVER recap, bend, or manually detach needles.',
       'Drop sharp immediately into puncture-proof, leak-proof White translucent container.',

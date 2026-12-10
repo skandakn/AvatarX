@@ -17,7 +17,7 @@ import { playSirenPattern, stopSiren, unlockAudio } from '../utils/audioAlert';
 
 export default function DriverHudTab({ demoMode, onAlertReceived }) {
   const [audioEnabled, setAudioEnabled] = useState(false);
-  const [wsStatus, setWsStatus] = useState('disconnected'); // disconnected | connecting | connected | demo
+  const [wsStatus, setWsStatus] = useState('disconnected');
   const [activeAlert, setActiveAlert] = useState(null);
   const [alertHistory, setAlertHistory] = useState([]);
   const [liveWeight, setLiveWeight] = useState(MOCK_DRIVER_TRIP.live_weight_kg);
@@ -52,7 +52,6 @@ export default function DriverHudTab({ demoMode, onAlertReceived }) {
     if (audioEnabledRef.current) {
       playSirenPattern(meta.severity === 'CRITICAL' ? 'critical' : 'high');
     } else {
-      // Attempt playback even if not pre-unlocked (works if triggered by user click)
       unlockAudio();
       playSirenPattern(meta.severity === 'CRITICAL' ? 'critical' : 'high');
       setAudioEnabled(true);
@@ -110,41 +109,41 @@ export default function DriverHudTab({ demoMode, onAlertReceived }) {
   const weightAbnormal = Math.abs(weightDelta) > 5;
 
   return (
-    <div className="max-w-md mx-auto space-y-4 pb-8">
-      {/* Full-Screen Flashing Alert Banner */}
+    <div className="max-w-lg mx-auto space-y-5 pb-10">
+      {/* Full-Screen Flashing Emergency Overlay */}
       {activeAlert && (
         <div className="fixed inset-0 z-50 animate-siren-flash flex flex-col items-center justify-center p-6 text-center text-white">
-          <AlertTriangle className="w-20 h-20 mb-4 animate-bounce text-yellow-300" />
-          <div className="text-xs font-mono uppercase tracking-[0.25em] bg-black/40 px-3 py-1 rounded-full mb-3">
+          <AlertTriangle className="w-20 h-20 mb-4 animate-bounce text-yellow-200" />
+          <div className="text-xs font-mono uppercase tracking-[0.25em] bg-black/30 px-3.5 py-1 rounded-full mb-3">
             {activeAlert.type} · {activeAlert.timestamp}
           </div>
-          <h2 className="text-2xl sm:text-3xl font-black tracking-tight max-w-md leading-tight">
+          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight max-w-md leading-tight">
             {activeAlert.message}
           </h2>
-          <p className="mt-3 text-sm text-red-100 max-w-sm">
+          <p className="mt-3 text-sm text-white/90 max-w-sm">
             Audio siren active. Acknowledge only after bringing vehicle to a safe compliance check.
           </p>
           <button
             type="button"
             onClick={dismissAlert}
-            className="mt-8 inline-flex items-center gap-2 px-7 py-4 rounded-2xl bg-white text-red-700 font-extrabold text-base shadow-2xl active:scale-95 transition"
+            className="mt-8 inline-flex items-center gap-2 px-7 py-4 rounded-full bg-white text-[#D70015] font-bold text-sm shadow-2xl active:scale-95 transition"
           >
             <XCircle className="w-5 h-5" />
-            ACKNOWLEDGE &amp; SILENCE SIREN
+            Acknowledge &amp; Silence Siren
           </button>
         </div>
       )}
 
       {/* Driver HUD Header Card */}
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl">
+      <div className="bg-white border border-black/[0.06] rounded-3xl p-5 shadow-[0_2px_18px_rgba(0,0,0,0.04)]">
         <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center">
-              <Truck className="w-5 h-5 text-cyan-400" />
+          <div className="flex items-center gap-3">
+            <div className="w-11 h-11 rounded-2xl bg-[#0071E3]/10 flex items-center justify-center">
+              <Truck className="w-5 h-5 text-[#0071E3]" />
             </div>
             <div>
-              <div className="text-sm font-bold text-white">{MOCK_DRIVER_TRIP.truck_id}</div>
-              <div className="text-xs text-slate-400">Driver: {MOCK_DRIVER_TRIP.driver_name}</div>
+              <div className="text-base font-semibold text-[#1D1D1F]">{MOCK_DRIVER_TRIP.truck_id}</div>
+              <div className="text-xs text-[#6E6E73]">Driver: {MOCK_DRIVER_TRIP.driver_name}</div>
             </div>
           </div>
 
@@ -159,10 +158,10 @@ export default function DriverHudTab({ demoMode, onAlertReceived }) {
                 setAudioEnabled(false);
               }
             }}
-            className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border transition ${
+            className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-medium border transition ${
               audioEnabled
-                ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
-                : 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+                ? 'bg-[#EBFBF0] text-[#1D8F41] border-[#34C759]/30'
+                : 'bg-[#FFF8EB] text-[#B26200] border-[#FF9500]/30'
             }`}
           >
             {audioEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
@@ -170,81 +169,83 @@ export default function DriverHudTab({ demoMode, onAlertReceived }) {
           </button>
         </div>
 
-        <div className="mt-3 pt-3 border-t border-slate-800 flex items-center justify-between text-xs">
-          <span className="text-slate-400 flex items-center gap-1.5">
+        <div className="mt-4 pt-3.5 border-t border-black/[0.06] flex items-center justify-between text-xs">
+          <span className="text-[#6E6E73] flex items-center gap-1.5">
             <Radio
               className={`w-3.5 h-3.5 ${
                 wsStatus === 'connected'
-                  ? 'text-emerald-400'
+                  ? 'text-[#34C759]'
                   : wsStatus === 'demo'
-                  ? 'text-cyan-400'
-                  : 'text-amber-400'
+                  ? 'text-[#0071E3]'
+                  : 'text-[#FF9500]'
               }`}
             />
-            WS /ws/alerts:{' '}
-            <strong className="text-slate-200 uppercase">{wsStatus}</strong>
+            Stream:{' '}
+            <strong className="text-[#1D1D1F] uppercase">{wsStatus}</strong>
           </span>
-          <span className="font-mono text-slate-300">{MOCK_DRIVER_TRIP.speed_kmh} km/h</span>
+          <span className="font-mono font-semibold text-[#1D1D1F] tabular-nums">
+            {MOCK_DRIVER_TRIP.speed_kmh} km/h
+          </span>
         </div>
       </div>
 
       {/* Assigned Authorized Dumping Site */}
-      <div className="bg-gradient-to-br from-emerald-950/80 to-slate-900 border border-emerald-500/30 rounded-2xl p-4 shadow-xl">
+      <div className="bg-white border border-[#34C759]/30 rounded-3xl p-5 shadow-[0_2px_18px_rgba(0,0,0,0.04)]">
         <div className="flex items-center justify-between mb-2">
-          <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-emerald-300">
-            <ShieldCheck className="w-4 h-4" />
-            Assigned Authorized Dumping Site
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#1D8F41]">
+            <ShieldCheck className="w-4 h-4 text-[#34C759]" />
+            Assigned Dumping Site
           </span>
-          <span className="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-semibold">
+          <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-[#EBFBF0] text-[#1D8F41] font-medium">
             Lowest Pop Impact
           </span>
         </div>
-        <h3 className="text-base font-bold text-white leading-snug">
+        <h3 className="text-lg font-semibold tracking-[-0.02em] text-[#1D1D1F] leading-snug">
           {MOCK_DRIVER_TRIP.assigned_site.name}
         </h3>
-        <div className="mt-3 grid grid-cols-3 gap-2 text-center">
-          <div className="bg-slate-950/60 rounded-xl p-2 border border-slate-800">
-            <div className="text-[10px] text-slate-400 uppercase">Pop Density</div>
-            <div className="text-sm font-bold text-emerald-300 font-mono">
+        <div className="mt-4 grid grid-cols-3 gap-2.5 text-center">
+          <div className="bg-[#F5F5F7] rounded-2xl p-3">
+            <div className="text-[10px] text-[#86868B] uppercase font-medium">Pop Density</div>
+            <div className="text-sm font-semibold text-[#1D8F41] font-mono tabular-nums mt-0.5">
               {MOCK_DRIVER_TRIP.assigned_site.pop_density_per_km2}/km²
             </div>
           </div>
-          <div className="bg-slate-950/60 rounded-xl p-2 border border-slate-800">
-            <div className="text-[10px] text-slate-400 uppercase">Buffer</div>
-            <div className="text-sm font-bold text-slate-100 font-mono">
+          <div className="bg-[#F5F5F7] rounded-2xl p-3">
+            <div className="text-[10px] text-[#86868B] uppercase font-medium">Buffer</div>
+            <div className="text-sm font-semibold text-[#1D1D1F] font-mono tabular-nums mt-0.5">
               {MOCK_DRIVER_TRIP.assigned_site.residential_buffer_m} m
             </div>
           </div>
-          <div className="bg-slate-950/60 rounded-xl p-2 border border-slate-800">
-            <div className="text-[10px] text-slate-400 uppercase">ETA</div>
-            <div className="text-sm font-bold text-cyan-300 font-mono">
+          <div className="bg-[#F5F5F7] rounded-2xl p-3">
+            <div className="text-[10px] text-[#86868B] uppercase font-medium">ETA</div>
+            <div className="text-sm font-semibold text-[#0071E3] font-mono tabular-nums mt-0.5">
               {MOCK_DRIVER_TRIP.assigned_site.eta_min} min
             </div>
           </div>
         </div>
-        <div className="mt-3 flex items-center justify-between text-xs text-slate-300">
+        <div className="mt-4 flex items-center justify-between text-xs text-[#6E6E73]">
           <span className="flex items-center gap-1">
-            <MapPin className="w-3.5 h-3.5 text-emerald-400" />
+            <MapPin className="w-3.5 h-3.5 text-[#34C759]" />
             {MOCK_DRIVER_TRIP.assigned_site.distance_km} km remaining
           </span>
-          <span className="flex items-center gap-1 text-emerald-300 font-semibold">
+          <span className="flex items-center gap-1 text-[#1D8F41] font-semibold">
             <Navigation className="w-3.5 h-3.5" /> Route Locked
           </span>
         </div>
       </div>
 
       {/* Pre-load vs Live Truck-Bed Weight */}
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl">
-        <div className="flex items-center justify-between mb-3">
-          <span className="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
-            <Scale className="w-4 h-4 text-cyan-400" />
+      <div className="bg-white border border-black/[0.06] rounded-3xl p-5 shadow-[0_2px_18px_rgba(0,0,0,0.04)]">
+        <div className="flex items-center justify-between mb-3.5">
+          <span className="text-xs font-semibold uppercase tracking-wider text-[#6E6E73] flex items-center gap-1.5">
+            <Scale className="w-4 h-4 text-[#0071E3]" />
             Load Weight Telemetry
           </span>
           <span
-            className={`text-xs font-mono font-bold px-2 py-0.5 rounded-full ${
+            className={`text-xs font-mono font-semibold px-2.5 py-0.5 rounded-full tabular-nums ${
               weightAbnormal
-                ? 'bg-red-500/20 text-red-300 border border-red-500/40'
-                : 'bg-emerald-500/15 text-emerald-300'
+                ? 'bg-[#FFF0F0] text-[#D70015]'
+                : 'bg-[#EBFBF0] text-[#1D8F41]'
             }`}
           >
             Δ {weightDelta > 0 ? `+${weightDelta}` : weightDelta} kg
@@ -252,77 +253,75 @@ export default function DriverHudTab({ demoMode, onAlertReceived }) {
         </div>
 
         <div className="grid grid-cols-2 gap-3">
-          <div className="bg-slate-950/80 border border-slate-800 rounded-xl p-3">
-            <div className="text-[11px] text-slate-400">Trip Pre-Load Weight</div>
-            <div className="text-2xl font-black text-white font-mono mt-1">
+          <div className="bg-[#F5F5F7] rounded-2xl p-4">
+            <div className="text-[11px] text-[#6E6E73]">Pre-Load Weight</div>
+            <div className="text-2xl font-bold text-[#1D1D1F] font-mono tabular-nums mt-1">
               {MOCK_DRIVER_TRIP.preload_weight_kg.toFixed(1)}
-              <span className="text-xs font-normal text-slate-400 ml-1">kg</span>
+              <span className="text-xs font-normal text-[#86868B] ml-1">kg</span>
             </div>
           </div>
           <div
-            className={`border rounded-xl p-3 ${
-              weightAbnormal
-                ? 'bg-red-950/40 border-red-500/50'
-                : 'bg-slate-950/80 border-slate-800'
+            className={`rounded-2xl p-4 ${
+              weightAbnormal ? 'bg-[#FFF0F0] border border-[#FF3B30]/30' : 'bg-[#F5F5F7]'
             }`}
           >
-            <div className="text-[11px] text-slate-400">Live Truck-Bed Weight</div>
+            <div className="text-[11px] text-[#6E6E73]">Live Truck-Bed</div>
             <div
-              className={`text-2xl font-black font-mono mt-1 ${
-                weightAbnormal ? 'text-red-300' : 'text-cyan-300'
+              className={`text-2xl font-bold font-mono tabular-nums mt-1 ${
+                weightAbnormal ? 'text-[#D70015]' : 'text-[#0071E3]'
               }`}
             >
               {liveWeight.toFixed(1)}
-              <span className="text-xs font-normal text-slate-400 ml-1">kg</span>
+              <span className="text-xs font-normal text-[#86868B] ml-1">kg</span>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Simulation Controls for Testing Web Audio + Full-Screen Banners */}
-      <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 shadow-xl">
-        <div className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5">
-          Test WebSocket / Siren Alerts
+      {/* Simulation Controls */}
+      <div className="bg-white border border-black/[0.06] rounded-3xl p-5 shadow-[0_2px_18px_rgba(0,0,0,0.04)]">
+        <div className="text-xs font-semibold uppercase tracking-wider text-[#86868B] mb-3">
+          Simulate Driver Alerts
         </div>
         <div className="grid grid-cols-1 gap-2">
           <button
             type="button"
             onClick={() => triggerAlert('WASTE_FALL_DETECTED')}
-            className="w-full py-2.5 px-3 rounded-xl bg-red-500/15 hover:bg-red-500/25 border border-red-500/40 text-red-200 text-xs font-bold text-left transition"
+            className="w-full py-2.5 px-4 rounded-2xl bg-[#FFF0F0] hover:bg-[#FFE3E3] text-[#C92A2A] text-xs font-semibold text-left transition"
           >
             Trigger WASTE_FALL_DETECTED
           </button>
           <button
             type="button"
             onClick={() => triggerAlert('WEIGHT_VARIANCE_ALERT')}
-            className="w-full py-2.5 px-3 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-200 text-xs font-bold text-left transition"
+            className="w-full py-2.5 px-4 rounded-2xl bg-[#FFF8EB] hover:bg-[#FEF0D4] text-[#B26200] text-xs font-semibold text-left transition"
           >
             Trigger WEIGHT_VARIANCE_ALERT
           </button>
           <button
             type="button"
             onClick={() => triggerAlert('ILLEGAL_DUMP_ALERT')}
-            className="w-full py-2.5 px-3 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-200 text-xs font-bold text-left transition"
+            className="w-full py-2.5 px-4 rounded-2xl bg-[#FFF0F5] hover:bg-[#FFE0EB] text-[#B91C52] text-xs font-semibold text-left transition"
           >
             Trigger ILLEGAL_DUMP_ALERT
           </button>
         </div>
       </div>
 
-      {/* Recent HUD Alert Log */}
+      {/* Session Alert Log */}
       {alertHistory.length > 0 && (
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4">
-          <div className="text-xs font-semibold text-slate-400 uppercase mb-2">
+        <div className="bg-white border border-black/[0.06] rounded-3xl p-5 shadow-[0_2px_18px_rgba(0,0,0,0.04)]">
+          <div className="text-xs font-semibold text-[#86868B] uppercase mb-2.5">
             Session Alert Log
           </div>
           <div className="space-y-2">
             {alertHistory.map((item) => (
               <div
                 key={item.id}
-                className="text-xs bg-slate-950 border border-slate-800 rounded-lg p-2.5 flex items-center justify-between gap-2"
+                className="text-xs bg-[#F5F5F7] rounded-xl p-3 flex items-center justify-between gap-2"
               >
-                <span className="text-slate-200 font-medium truncate">{item.message}</span>
-                <span className="text-slate-500 font-mono shrink-0">{item.timestamp}</span>
+                <span className="text-[#1D1D1F] font-medium truncate">{item.message}</span>
+                <span className="text-[#86868B] font-mono shrink-0">{item.timestamp}</span>
               </div>
             ))}
           </div>

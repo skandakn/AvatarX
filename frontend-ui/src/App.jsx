@@ -12,9 +12,9 @@ import DriverHudTab from './components/DriverHudTab';
 import AdminFleetTab from './components/AdminFleetTab';
 
 const TABS = [
-  { id: 'staff', label: 'Staff Segregation & Scanner', icon: ScanLine },
-  { id: 'driver', label: 'Driver Alert HUD', icon: Truck },
-  { id: 'admin', label: 'Admin Fleet Map', icon: MapPin },
+  { id: 'staff', label: 'Segregation & Scanner', icon: ScanLine },
+  { id: 'driver', label: 'Driver HUD', icon: Truck },
+  { id: 'admin', label: 'Fleet & Dumpsite Map', icon: MapPin },
 ];
 
 export default function App() {
@@ -28,62 +28,90 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col">
-      {/* Top Navigation & Demo Mode Toggle */}
-      <header className="sticky top-0 z-30 bg-slate-950/90 backdrop-blur-md border-b border-slate-800">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+    <div className="min-h-screen bg-[#F5F5F7] text-[#1D1D1F] flex flex-col">
+      {/* Apple-Style Frosted White Header */}
+      <header className="sticky top-0 z-30 bg-white/80 backdrop-blur-xl border-b border-black/[0.08]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400 to-emerald-500 flex items-center justify-center text-slate-950 font-black shadow-lg shadow-cyan-500/20">
+            <div className="w-9 h-9 rounded-2xl bg-[#1D1D1F] flex items-center justify-center text-white font-bold text-sm tracking-tight shadow-sm">
               AX
             </div>
             <div>
-              <h1 className="text-base sm:text-lg font-bold tracking-tight text-white leading-none">
-                AvatarX Bio-Waste &amp; Fleet Guard
+              <h1 className="text-[15px] sm:text-base font-semibold tracking-[-0.02em] text-[#1D1D1F] leading-none">
+                AvatarX
               </h1>
-              <p className="text-[11px] text-slate-400 mt-0.5">
-                AI Segregation · Real-Time Transit HUD · Population-Safe Routing
+              <p className="text-[11px] text-[#6E6E73] mt-0.5 hidden sm:block">
+                Bio-Waste Intelligence · Transit Guard · Safe Siting
               </p>
             </div>
           </div>
 
-          {/* Demo Mode / Mock Data Fallback Toggle */}
-          <div className="flex items-center gap-3">
-            <div className="hidden sm:flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full bg-slate-900 border border-slate-800">
+          {/* Segmented Pill Navigation (Desktop) */}
+          <nav className="hidden md:flex items-center p-1 rounded-full bg-[#E8E8ED]/80 border border-black/[0.04]">
+            {TABS.map((tab) => {
+              const Icon = tab.icon;
+              const isActive = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all ${
+                    isActive
+                      ? 'bg-white text-[#1D1D1F] shadow-[0_1px_4px_rgba(0,0,0,0.1)]'
+                      : 'text-[#6E6E73] hover:text-[#1D1D1F]'
+                  }`}
+                >
+                  <Icon className="w-3.5 h-3.5" />
+                  {tab.label}
+                  {tab.id === 'driver' && sessionAlerts.length > 0 && (
+                    <span className="ml-0.5 px-1.5 py-0.2 rounded-full text-[10px] font-semibold bg-[#FF3B30] text-white">
+                      {sessionAlerts.length}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </nav>
+
+          {/* Status & Demo Mode Pill */}
+          <div className="flex items-center gap-2.5">
+            <div className="hidden lg:flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full bg-[#F5F5F7] border border-black/[0.06]">
               <Activity
                 className={`w-3.5 h-3.5 ${
                   demoMode
-                    ? 'text-cyan-400'
+                    ? 'text-[#0071E3]'
                     : backendStatus === 'connected'
-                    ? 'text-emerald-400'
-                    : 'text-red-400'
+                    ? 'text-[#34C759]'
+                    : 'text-[#FF3B30]'
                 }`}
               />
-              <span className="text-slate-300">
+              <span className="text-[#424245] font-medium">
                 {demoMode
-                  ? 'Mock Fallback Active'
+                  ? 'Demo Data'
                   : backendStatus === 'connected'
-                  ? 'Backend Connected'
-                  : 'Backend Offline'}
+                  ? 'Live API'
+                  : 'API Offline'}
               </span>
             </div>
 
             <button
               type="button"
               onClick={() => setDemoMode((v) => !v)}
-              className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${
+              className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium border transition-all ${
                 demoMode
-                  ? 'bg-cyan-500/15 text-cyan-300 border-cyan-500/40 hover:bg-cyan-500/25'
-                  : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40 hover:bg-emerald-500/25'
+                  ? 'bg-[#0071E3] text-white border-[#0071E3] hover:bg-[#0077ED] shadow-sm'
+                  : 'bg-white text-[#1D1D1F] border-black/[0.12] hover:bg-[#F5F5F7]'
               }`}
             >
               <FlaskConical className="w-3.5 h-3.5" />
-              <span>Demo Mode: {demoMode ? 'ON' : 'OFF'}</span>
+              <span>Demo: {demoMode ? 'ON' : 'OFF'}</span>
             </button>
           </div>
         </div>
 
-        {/* 3-Tab Switcher */}
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center gap-1.5 overflow-x-auto pb-2">
+        {/* Mobile Segmented Control */}
+        <div className="md:hidden max-w-7xl mx-auto px-4 pb-3 flex items-center gap-1.5 overflow-x-auto">
           {TABS.map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.id;
@@ -92,16 +120,16 @@ export default function App() {
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition ${
+                className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition ${
                   isActive
-                    ? 'bg-cyan-500 text-slate-950 shadow-md shadow-cyan-500/20'
-                    : 'text-slate-400 hover:text-white hover:bg-slate-900'
+                    ? 'bg-[#1D1D1F] text-white shadow-sm'
+                    : 'bg-[#E8E8ED]/80 text-[#6E6E73] hover:text-[#1D1D1F]'
                 }`}
               >
-                <Icon className="w-4 h-4" />
+                <Icon className="w-3.5 h-3.5" />
                 {tab.label}
                 {tab.id === 'driver' && sessionAlerts.length > 0 && (
-                  <span className="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-red-600 text-white">
+                  <span className="ml-0.5 px-1.5 rounded-full text-[10px] bg-[#FF3B30] text-white">
                     {sessionAlerts.length}
                   </span>
                 )}
@@ -111,19 +139,18 @@ export default function App() {
         </div>
       </header>
 
-      {/* Main Content */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
+      {/* Main Workspace */}
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-8 py-8">
         {!demoMode && backendStatus === 'error' && (
-          <div className="mb-5 p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-200 text-xs flex items-center justify-between gap-3">
+          <div className="mb-6 p-4 rounded-2xl bg-[#FFF8EB] border border-[#FF9500]/30 text-[#995700] text-xs flex items-center justify-between gap-3 shadow-sm">
             <span className="flex items-center gap-2">
-              <ShieldAlert className="w-4 h-4 shrink-0" />
-              Backend at <code className="font-mono">VITE_API_URL</code> is unreachable. Switch on{' '}
-              <strong>Demo Mode</strong> to develop and test with mock data.
+              <ShieldAlert className="w-4 h-4 shrink-0 text-[#FF9500]" />
+              Live backend unreachable. Enable <strong>Demo Mode</strong> to preview interactive workflows offline.
             </span>
             <button
               type="button"
               onClick={() => setDemoMode(true)}
-              className="px-3 py-1 rounded-lg bg-amber-400 text-slate-950 font-bold shrink-0"
+              className="px-3.5 py-1.5 rounded-full bg-[#FF9500] text-white font-semibold shrink-0 hover:opacity-90 transition"
             >
               Enable Demo Mode
             </button>

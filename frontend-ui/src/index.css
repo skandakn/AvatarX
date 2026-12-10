@@ -2,18 +2,28 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Leaflet container z-index & dark theme polish */
+@layer base {
+  html,
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, sans-serif;
+    background-color: #f5f5f7;
+    color: #1d1d1f;
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+/* Leaflet container z-index & light Apple-style map polish */
 .leaflet-container {
   font-family: inherit;
-  background-color: #0f172a;
+  background-color: #f5f5f7;
 }
 
 @keyframes siren-flash {
   0%, 100% {
-    background-color: rgba(185, 28, 28, 0.95);
+    background-color: rgba(215, 0, 21, 0.94);
   }
   50% {
-    background-color: rgba(239, 68, 68, 0.98);
+    background-color: rgba(255, 59, 48, 0.98);
   }
 }
 

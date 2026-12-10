@@ -21,15 +21,15 @@ import { fetchGeoSites } from '../services/api';
 
 const truckIcon = L.divIcon({
   className: 'custom-truck-marker',
-  html: `<div style="width:28px;height:28px;border-radius:9999px;background:#06b6d4;border:3px solid #ecfeff;box-shadow:0 0 14px rgba(6,182,212,0.85);display:flex;align-items:center;justify-content:center;color:#0f172a;font-weight:900;font-size:11px;">T7</div>`,
-  iconSize: [28, 28],
-  iconAnchor: [14, 14],
+  html: `<div style="width:30px;height:30px;border-radius:9999px;background:#0071E3;border:3px solid #ffffff;box-shadow:0 4px 12px rgba(0,113,227,0.45);display:flex;align-items:center;justify-content:center;color:#ffffff;font-weight:700;font-size:11px;">T7</div>`,
+  iconSize: [30, 30],
+  iconAnchor: [15, 15],
 });
 
 function getRiskColor(site) {
-  if (site.risk_level === 'CRITICAL' || site.pop_density_per_km2 > 5000) return '#ef4444';
-  if (site.risk_level === 'HIGH' || site.pop_density_per_km2 > 2000) return '#f59e0b';
-  return '#10b981';
+  if (site.risk_level === 'CRITICAL' || site.pop_density_per_km2 > 5000) return '#FF3B30';
+  if (site.risk_level === 'HIGH' || site.pop_density_per_km2 > 2000) return '#FF9500';
+  return '#34C759';
 }
 
 function WeightComparisonChart({ data }) {
@@ -62,21 +62,21 @@ function WeightComparisonChart({ data }) {
           const labelVal = (maxW - t * range).toFixed(0);
           return (
             <g key={i}>
-              <line x1={padX} y1={y} x2={width - padX} y2={y} stroke="#1e293b" strokeWidth="1" />
-              <text x={padX - 6} y={y + 4} textAnchor="end" fill="#64748b" fontSize="10">
+              <line x1={padX} y1={y} x2={width - padX} y2={y} stroke="#E5E5EA" strokeWidth="1" />
+              <text x={padX - 6} y={y + 4} textAnchor="end" fill="#86868B" fontSize="10">
                 {labelVal}
               </text>
             </g>
           );
         })}
 
-        <path d={preloadPath} fill="none" stroke="#94a3b8" strokeWidth="2" strokeDasharray="5 4" />
-        <path d={transitPath} fill="none" stroke="#06b6d4" strokeWidth="3" />
+        <path d={preloadPath} fill="none" stroke="#8E8E93" strokeWidth="2" strokeDasharray="5 4" />
+        <path d={transitPath} fill="none" stroke="#0071E3" strokeWidth="3" />
 
         {data.map((d, i) => (
           <g key={i}>
-            <circle cx={xPos(i)} cy={yPos(d.transit)} r="4" fill="#06b6d4" stroke="#0f172a" strokeWidth="1.5" />
-            <text x={xPos(i)} y={height - 4} textAnchor="middle" fill="#64748b" fontSize="10">
+            <circle cx={xPos(i)} cy={yPos(d.transit)} r="4" fill="#0071E3" stroke="#FFFFFF" strokeWidth="2" />
+            <text x={xPos(i)} y={height - 4} textAnchor="middle" fill="#86868B" fontSize="10">
               {d.time}
             </text>
           </g>
@@ -130,34 +130,43 @@ export default function AdminFleetTab({ demoMode, sessionAlerts = [], onBackendS
   const currentTruckPos = MOCK_TRUCK_ROUTE[MOCK_TRUCK_ROUTE.length - 1];
 
   return (
-    <div className="space-y-6">
-      {/* Top Row: Leaflet Fleet & Population-Density Map + Site Inspector */}
+    <div className="space-y-8">
+      <div>
+        <h2 className="text-2xl sm:text-3xl font-semibold tracking-[-0.03em] text-[#1D1D1F]">
+          Fleet Compliance &amp; Safe Siting
+        </h2>
+        <p className="text-sm text-[#6E6E73] mt-1">
+          Live GPS tracking, population-density dumpsite suitability, and weight telemetry.
+        </p>
+      </div>
+
+      {/* Top Row: Map + Site Inspector */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-8 bg-slate-900/90 border border-slate-800 rounded-2xl p-4 shadow-xl">
-          <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
+        <div className="lg:col-span-8 bg-white border border-black/[0.06] rounded-3xl p-5 shadow-[0_2px_18px_rgba(0,0,0,0.04)]">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
             <div>
-              <h2 className="text-base font-semibold text-white flex items-center gap-2">
-                <MapIcon className="w-5 h-5 text-cyan-400" />
-                Live Fleet GPS &amp; Population-Safe Dumpsite Planner
-              </h2>
-              <p className="text-xs text-slate-400">
-                Click any site marker or risk zone to inspect population density &amp; residential buffer
+              <h3 className="text-base font-semibold tracking-[-0.01em] text-[#1D1D1F] flex items-center gap-2">
+                <MapIcon className="w-4 h-4 text-[#0071E3]" />
+                Live Fleet GPS &amp; Dumpsite Map
+              </h3>
+              <p className="text-xs text-[#6E6E73] mt-0.5">
+                Click any marker to inspect population density and residential buffer
               </p>
             </div>
-            <div className="flex items-center gap-3 text-[11px]">
-              <span className="flex items-center gap-1.5 text-emerald-300">
-                <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" /> Safe Low-Pop
+            <div className="flex items-center gap-3 text-[11px] font-medium text-[#6E6E73]">
+              <span className="flex items-center gap-1.5">
+                <span className="w-2.5 h-2.5 rounded-full bg-[#34C759]" /> Safe Low-Pop
               </span>
-              <span className="flex items-center gap-1.5 text-amber-300">
-                <span className="w-2.5 h-2.5 rounded-full bg-amber-500" /> Restricted
+              <span className="flex items-center gap-1.5">
+                <span className="w-2.5 h-2.5 rounded-full bg-[#FF9500]" /> Restricted
               </span>
-              <span className="flex items-center gap-1.5 text-red-300">
-                <span className="w-2.5 h-2.5 rounded-full bg-red-500" /> High-Pop Risk
+              <span className="flex items-center gap-1.5">
+                <span className="w-2.5 h-2.5 rounded-full bg-[#FF3B30]" /> High-Pop Risk
               </span>
               <button
                 type="button"
                 onClick={loadGeo}
-                className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition"
+                className="p-2 rounded-full bg-[#F5F5F7] hover:bg-[#E8E8ED] text-[#1D1D1F] transition"
                 title="Refresh /api/geo/sites"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
@@ -165,7 +174,7 @@ export default function AdminFleetTab({ demoMode, sessionAlerts = [], onBackendS
             </div>
           </div>
 
-          <div className="h-[420px] rounded-xl overflow-hidden border border-slate-800">
+          <div className="h-[420px] rounded-2xl overflow-hidden border border-black/[0.06]">
             <MapContainer
               center={[13.06, 77.42]}
               zoom={10}
@@ -174,19 +183,17 @@ export default function AdminFleetTab({ demoMode, sessionAlerts = [], onBackendS
             >
               <TileLayer
                 attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-                url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
+                url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
               />
 
-              {/* Truck Route Breadcrumb */}
               <Polyline
                 positions={MOCK_TRUCK_ROUTE}
-                pathOptions={{ color: '#06b6d4', weight: 4, dashArray: '6 6' }}
+                pathOptions={{ color: '#0071E3', weight: 4, dashArray: '6 6' }}
               />
 
-              {/* Live Truck GPS Marker */}
               <Marker position={currentTruckPos} icon={truckIcon}>
                 <Popup>
-                  <div className="text-slate-900 text-xs space-y-1">
+                  <div className="text-[#1D1D1F] text-xs space-y-1">
                     <div className="font-bold">{MOCK_DRIVER_TRIP.truck_id} (Live)</div>
                     <div>Driver: {MOCK_DRIVER_TRIP.driver_name}</div>
                     <div>Speed: {MOCK_DRIVER_TRIP.speed_kmh} km/h</div>
@@ -195,7 +202,6 @@ export default function AdminFleetTab({ demoMode, sessionAlerts = [], onBackendS
                 </Popup>
               </Marker>
 
-              {/* Population-Density Risk Heatmap & Suitability Markers */}
               {sites.map((site) => {
                 const color = getRiskColor(site);
                 const radiusMeters = Math.max(900, Math.min(4500, site.pop_density_per_km2 * 0.65));
@@ -207,8 +213,8 @@ export default function AdminFleetTab({ demoMode, sessionAlerts = [], onBackendS
                       pathOptions={{
                         color,
                         fillColor: color,
-                        fillOpacity: 0.18,
-                        weight: 1,
+                        fillOpacity: 0.16,
+                        weight: 1.5,
                       }}
                     />
                     <CircleMarker
@@ -216,7 +222,7 @@ export default function AdminFleetTab({ demoMode, sessionAlerts = [], onBackendS
                       radius={9}
                       pathOptions={{
                         color: '#ffffff',
-                        weight: 2,
+                        weight: 2.5,
                         fillColor: color,
                         fillOpacity: 0.95,
                       }}
@@ -225,7 +231,7 @@ export default function AdminFleetTab({ demoMode, sessionAlerts = [], onBackendS
                       }}
                     >
                       <Popup>
-                        <div className="text-slate-900 text-xs space-y-1 min-w-[190px]">
+                        <div className="text-[#1D1D1F] text-xs space-y-1 min-w-[190px]">
                           <div className="font-bold text-sm">{site.name}</div>
                           <div>
                             Pop Density: <strong>{site.pop_density_per_km2} / km²</strong>
@@ -246,56 +252,56 @@ export default function AdminFleetTab({ demoMode, sessionAlerts = [], onBackendS
           </div>
         </div>
 
-        {/* Right: Selected Dumpsite Inspector */}
-        <div className="lg:col-span-4 bg-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-xl flex flex-col justify-between">
+        {/* Right: Dumpsite Suitability Inspector */}
+        <div className="lg:col-span-4 bg-white border border-black/[0.06] rounded-3xl p-6 shadow-[0_2px_18px_rgba(0,0,0,0.04)] flex flex-col justify-between">
           <div>
-            <h3 className="text-base font-semibold text-white flex items-center gap-2 mb-3">
-              <Users className="w-4 h-4 text-cyan-400" />
-              Dumpsite Suitability Inspector
+            <h3 className="text-base font-semibold tracking-[-0.01em] text-[#1D1D1F] flex items-center gap-2 mb-4">
+              <Users className="w-4 h-4 text-[#0071E3]" />
+              Dumpsite Suitability
             </h3>
             {selectedSite ? (
-              <div className="space-y-4">
-                <div className="p-3.5 rounded-xl bg-slate-950 border border-slate-800">
+              <div className="space-y-3.5">
+                <div className="p-4 rounded-2xl bg-[#F5F5F7]">
                   <div className="flex items-center justify-between gap-2 mb-1">
-                    <span className="text-[11px] font-mono text-slate-400">{selectedSite.id}</span>
+                    <span className="text-[11px] font-mono text-[#86868B]">{selectedSite.id}</span>
                     <span
-                      className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                      className={`text-[10px] font-semibold px-2.5 py-0.5 rounded-full ${
                         selectedSite.risk_level === 'LOW'
-                          ? 'bg-emerald-500/20 text-emerald-300'
+                          ? 'bg-[#EBFBF0] text-[#1D8F41]'
                           : selectedSite.risk_level === 'HIGH'
-                          ? 'bg-amber-500/20 text-amber-300'
-                          : 'bg-red-500/20 text-red-300'
+                          ? 'bg-[#FFF8EB] text-[#B26200]'
+                          : 'bg-[#FFF0F0] text-[#D70015]'
                       }`}
                     >
                       {selectedSite.status}
                     </span>
                   </div>
-                  <div className="text-sm font-bold text-white">{selectedSite.name}</div>
+                  <div className="text-sm font-semibold text-[#1D1D1F]">{selectedSite.name}</div>
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
-                  <div className="p-3 rounded-xl bg-slate-950 border border-slate-800">
-                    <div className="text-[11px] text-slate-400">pop_density_per_km2</div>
-                    <div className="text-xl font-black font-mono text-white mt-1">
+                  <div className="p-3.5 rounded-2xl bg-[#F5F5F7]">
+                    <div className="text-[11px] text-[#6E6E73]">Pop Density / km²</div>
+                    <div className="text-xl font-bold font-mono tabular-nums text-[#1D1D1F] mt-1">
                       {selectedSite.pop_density_per_km2}
                     </div>
                   </div>
-                  <div className="p-3 rounded-xl bg-slate-950 border border-slate-800">
-                    <div className="text-[11px] text-slate-400">Residential Buffer</div>
-                    <div className="text-xl font-black font-mono text-cyan-300 mt-1">
+                  <div className="p-3.5 rounded-2xl bg-[#F5F5F7]">
+                    <div className="text-[11px] text-[#6E6E73]">Residential Buffer</div>
+                    <div className="text-xl font-bold font-mono tabular-nums text-[#0071E3] mt-1">
                       {selectedSite.residential_buffer_m} m
                     </div>
                   </div>
                 </div>
 
-                <div className="p-3 rounded-xl bg-slate-950 border border-slate-800">
-                  <div className="flex justify-between text-xs mb-1.5">
-                    <span className="text-slate-400">Suitability Score</span>
-                    <span className="font-mono font-bold text-white">
+                <div className="p-3.5 rounded-2xl bg-[#F5F5F7]">
+                  <div className="flex justify-between text-xs mb-2">
+                    <span className="text-[#6E6E73]">Suitability Score</span>
+                    <span className="font-mono font-semibold text-[#1D1D1F] tabular-nums">
                       {selectedSite.suitability_score} / 100
                     </span>
                   </div>
-                  <div className="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+                  <div className="w-full h-2 bg-white rounded-full overflow-hidden">
                     <div
                       className="h-full rounded-full transition-all"
                       style={{
@@ -307,26 +313,30 @@ export default function AdminFleetTab({ demoMode, sessionAlerts = [], onBackendS
                 </div>
               </div>
             ) : (
-              <p className="text-xs text-slate-400">Click any site marker on the map to inspect.</p>
+              <p className="text-xs text-[#6E6E73]">Click any site marker on the map to inspect.</p>
             )}
           </div>
 
-          <div className="mt-4 pt-4 border-t border-slate-800 space-y-2">
-            <div className="text-xs font-semibold text-slate-400 uppercase">All Candidate Sites</div>
+          <div className="mt-5 pt-4 border-t border-black/[0.06] space-y-2">
+            <div className="text-[11px] font-semibold text-[#86868B] uppercase tracking-wider">
+              Candidate Sites
+            </div>
             <div className="space-y-1.5 max-h-40 overflow-y-auto pr-1">
               {sites.map((s) => (
                 <button
                   key={s.id}
                   type="button"
                   onClick={() => setSelectedSite(s)}
-                  className={`w-full text-left px-2.5 py-2 rounded-lg text-xs flex items-center justify-between transition ${
+                  className={`w-full text-left px-3 py-2 rounded-xl text-xs flex items-center justify-between transition ${
                     selectedSite?.id === s.id
-                      ? 'bg-cyan-500/15 border border-cyan-500/40 text-white'
-                      : 'bg-slate-950/60 hover:bg-slate-800 text-slate-300'
+                      ? 'bg-[#0071E3]/10 text-[#0071E3] font-semibold'
+                      : 'bg-[#F5F5F7] hover:bg-[#E8E8ED] text-[#1D1D1F]'
                   }`}
                 >
                   <span className="truncate pr-2">{s.name}</span>
-                  <span className="font-mono shrink-0 text-[11px]">{s.pop_density_per_km2}/km²</span>
+                  <span className="font-mono shrink-0 text-[11px] tabular-nums">
+                    {s.pop_density_per_km2}/km²
+                  </span>
                 </button>
               ))}
             </div>
@@ -334,75 +344,79 @@ export default function AdminFleetTab({ demoMode, sessionAlerts = [], onBackendS
         </div>
       </div>
 
-      {/* Bottom Row: Pre-load vs Transit Weight Chart + Live Compliance Alert Table */}
+      {/* Bottom Row: Weight Chart + Compliance Alert Feed */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-5 bg-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-xl">
-          <div className="flex items-center justify-between mb-2">
+        <div className="lg:col-span-5 bg-white border border-black/[0.06] rounded-3xl p-6 shadow-[0_2px_18px_rgba(0,0,0,0.04)]">
+          <div className="flex items-center justify-between mb-3">
             <div>
-              <h3 className="text-base font-semibold text-white flex items-center gap-2">
-                <Activity className="w-4 h-4 text-cyan-400" />
-                Pre-Load vs. Transit Weight (kg)
+              <h3 className="text-base font-semibold tracking-[-0.01em] text-[#1D1D1F] flex items-center gap-2">
+                <Activity className="w-4 h-4 text-[#0071E3]" />
+                Pre-Load vs. Transit Weight
               </h3>
-              <p className="text-xs text-slate-400">Continuous load-cell telemetry ({MOCK_DRIVER_TRIP.truck_id})</p>
+              <p className="text-xs text-[#6E6E73] mt-0.5">
+                Load-cell telemetry ({MOCK_DRIVER_TRIP.truck_id})
+              </p>
             </div>
             <div className="flex items-center gap-3 text-[11px]">
-              <span className="text-slate-400">— Pre-load</span>
-              <span className="text-cyan-400 font-semibold">— Transit</span>
+              <span className="text-[#86868B]">— Pre-load</span>
+              <span className="text-[#0071E3] font-semibold">— Transit</span>
             </div>
           </div>
           <WeightComparisonChart data={MOCK_WEIGHT_SERIES} />
         </div>
 
-        <div className="lg:col-span-7 bg-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-xl">
-          <div className="flex items-center justify-between mb-3">
+        <div className="lg:col-span-7 bg-white border border-black/[0.06] rounded-3xl p-6 shadow-[0_2px_18px_rgba(0,0,0,0.04)]">
+          <div className="flex items-center justify-between mb-4">
             <div>
-              <h3 className="text-base font-semibold text-white flex items-center gap-2">
-                <AlertOctagon className="w-4 h-4 text-red-400" />
+              <h3 className="text-base font-semibold tracking-[-0.01em] text-[#1D1D1F] flex items-center gap-2">
+                <AlertOctagon className="w-4 h-4 text-[#FF3B30]" />
                 Live Compliance Alert Feed
               </h3>
-              <p className="text-xs text-slate-400">Real-time route, fall, and weight-variance violations</p>
+              <p className="text-xs text-[#6E6E73] mt-0.5">
+                Real-time route, exit-fall, and weight-variance events
+              </p>
             </div>
-            <span className="inline-flex items-center gap-1 text-xs text-emerald-300 bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-1 rounded-full">
-              <ShieldCheck className="w-3.5 h-3.5" /> Monitoring Active
+            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#1D8F41] bg-[#EBFBF0] px-3 py-1 rounded-full">
+              <ShieldCheck className="w-3.5 h-3.5 text-[#34C759]" /> Active
             </span>
           </div>
 
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-slate-800 text-slate-400 uppercase text-[11px]">
-                  <th className="py-2 pr-3">Time</th>
-                  <th className="py-2 pr-3">Truck</th>
-                  <th className="py-2 pr-3">Alert Type</th>
-                  <th className="py-2 pr-3">Location</th>
-                  <th className="py-2">Status</th>
+                <tr className="border-b border-black/[0.06] text-[#86868B] uppercase text-[10px] tracking-wider">
+                  <th className="py-2.5 pr-3 font-semibold">Time</th>
+                  <th className="py-2.5 pr-3 font-semibold">Truck</th>
+                  <th className="py-2.5 pr-3 font-semibold">Alert Type</th>
+                  <th className="py-2.5 pr-3 font-semibold">Location</th>
+                  <th className="py-2.5 font-semibold">Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/70">
+              <tbody className="divide-y divide-black/[0.05]">
                 {combinedAlerts.map((alt) => (
-                  <tr key={alt.id} className="hover:bg-slate-800/30">
-                    <td className="py-2.5 pr-3 font-mono text-slate-400">{alt.timestamp}</td>
-                    <td className="py-2.5 pr-3 font-semibold text-white">{alt.truck_id}</td>
-                    <td className="py-2.5 pr-3">
-                      <div className="font-semibold text-slate-200">{alt.type}</div>
-                      <div className="text-[11px] text-slate-400 truncate max-w-[230px]">
+                  <tr key={alt.id} className="hover:bg-[#F5F5F7]/60 transition">
+                    <td className="py-3 pr-3 font-mono text-[#6E6E73]">{alt.timestamp}</td>
+                    <td className="py-3 pr-3 font-semibold text-[#1D1D1F]">{alt.truck_id}</td>
+                    <td className="py-3 pr-3">
+                      <div className="font-semibold text-[#1D1D1F]">{alt.type}</div>
+                      <div className="text-[11px] text-[#6E6E73] truncate max-w-[230px]">
                         {alt.message}
                       </div>
                     </td>
-                    <td className="py-2.5 pr-3 text-slate-300 font-mono text-[11px]">
+                    <td className="py-3 pr-3 text-[#6E6E73] font-mono text-[11px]">
                       <span className="inline-flex items-center gap-1">
-                        <Navigation className="w-3 h-3 text-cyan-400" />
+                        <Navigation className="w-3 h-3 text-[#0071E3]" />
                         {alt.location}
                       </span>
                     </td>
-                    <td className="py-2.5">
+                    <td className="py-3">
                       <span
-                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                        className={`px-2.5 py-0.5 rounded-full text-[10px] font-semibold ${
                           alt.status === 'RESOLVED'
-                            ? 'bg-emerald-500/15 text-emerald-300'
+                            ? 'bg-[#EBFBF0] text-[#1D8F41]'
                             : alt.status === 'ACTIVE'
-                            ? 'bg-red-500/20 text-red-300 animate-pulse'
-                            : 'bg-amber-500/15 text-amber-300'
+                            ? 'bg-[#FFF0F0] text-[#D70015] animate-pulse'
+                            : 'bg-[#FFF8EB] text-[#B26200]'
                         }`}
                       >
                         {alt.status}
