@@ -1,0 +1,2 @@
+# Drop JPG/PNG waste images into this folder while roller_controller.py is running
+# in Simulator Mode to trigger immediate classification and bin diversion.

@@ -1,0 +1,7 @@
+requests>=2.31.0
+python-dotenv>=1.0.1
+pillow>=10.0.0
+opencv-python-headless>=4.9.0
+pyserial>=3.5
+# Optional on Raspberry Pi (only needed when DRIVER_BACKEND=gpio on Pi hardware):
+# RPi.GPIO>=0.7.1
