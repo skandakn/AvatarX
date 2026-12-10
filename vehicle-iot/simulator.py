@@ -110,8 +110,9 @@ def post_json(url: str, payload: dict, timeout: float) -> tuple[int, str]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--backend", default="http://localhost:8000",
-                        help="Backend base URL (default: http://localhost:8000)")
+    default_backend = os.getenv("BACKEND_URL", "http://localhost:8000")
+    parser.add_argument("--backend", default=default_backend,
+                        help="Backend base URL (default: BACKEND_URL env or http://localhost:8000)")
     parser.add_argument("--truck-id", default=TRUCK_ID)
     parser.add_argument("--trip-id", default=TRIP_ID)
     parser.add_argument("--pre-load-kg", type=float, default=150.0)

@@ -1,0 +1,31 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "app": {
+      "root": ".",
+      "runtime": "python",
+      "entrypoint": "index:app",
+      "bindings": [
+        {
+          "type": "service",
+          "service": "vehicle-iot",
+          "format": "url",
+          "env": "VEHICLE_IOT_URL"
+        }
+      ]
+    },
+    "vehicle-iot": {
+      "root": "vehicle-iot",
+      "runtime": "python",
+      "entrypoint": "index:app"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": {
+        "service": "app"
+      }
+    }
+  ]
+}
