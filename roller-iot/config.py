@@ -12,10 +12,11 @@ from dotenv import load_dotenv
 MODULE_DIR = Path(__file__).resolve().parent
 
 DEFAULT_BIN_ANGLES: Dict[str, int] = {
+    "GREEN": 10,
     "YELLOW": 35,
-    "BLUE": 70,
-    "GREEN": 110,
-    "RED": 145,
+    "RED": 80,
+    "WHITE": 125,
+    "BLUE": 160,
 }
 
 
@@ -104,10 +105,11 @@ class RollerConfig:
 
         sim_mode = _parse_bool(os.getenv("SIMULATION_MODE"), True)
         bin_angles = {
-            "YELLOW": _parse_int(os.getenv("BIN_ANGLE_YELLOW"), DEFAULT_BIN_ANGLES["YELLOW"]),
-            "BLUE": _parse_int(os.getenv("BIN_ANGLE_BLUE"), DEFAULT_BIN_ANGLES["BLUE"]),
             "GREEN": _parse_int(os.getenv("BIN_ANGLE_GREEN"), DEFAULT_BIN_ANGLES["GREEN"]),
+            "YELLOW": _parse_int(os.getenv("BIN_ANGLE_YELLOW"), DEFAULT_BIN_ANGLES["YELLOW"]),
             "RED": _parse_int(os.getenv("BIN_ANGLE_RED"), DEFAULT_BIN_ANGLES["RED"]),
+            "WHITE": _parse_int(os.getenv("BIN_ANGLE_WHITE"), DEFAULT_BIN_ANGLES["WHITE"]),
+            "BLUE": _parse_int(os.getenv("BIN_ANGLE_BLUE"), DEFAULT_BIN_ANGLES["BLUE"]),
         }
 
         return cls(

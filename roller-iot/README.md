@@ -1,6 +1,6 @@
 # AvatarX — Roller Conveyor Scanner & Diverter (`roller-iot`)
 
-Automated airport-baggage-style garbage conveyor scanner that detects waste items, classifies them via Member 1's Vision API (`:8001`), actuates a PWM diverter arm into the matching dustbin (`YELLOW`, `BLUE`, `GREEN`, `RED`), monitors ultrasonic bin fill levels, and streams real-time segregation events to Member 5's Backend API (`:8000`).
+Automated airport-baggage-style garbage conveyor scanner that detects waste items, classifies them via Member 1's Vision API (`:8001`), actuates a PWM diverter arm into the matching dustbin (`YELLOW`, `RED`, `WHITE`, `BLUE`, `GREEN`), monitors ultrasonic bin fill levels, and streams real-time segregation events to Member 5's Backend API (`:8000`).
 
 ---
 
@@ -24,8 +24,8 @@ Useful one-off demo flags:
 # Single scan and exit
 python roller_controller.py --once
 
-# Run 4 fast cycles (0.5s apart)
-python roller_controller.py --max-cycles 4 --interval 0.5
+# Run 5 fast cycles (0.5s apart)
+python roller_controller.py --max-cycles 5 --interval 0.5
 ```
 
 Interactive Simulator Keys (when running in a terminal):
@@ -52,22 +52,23 @@ Interactive Simulator Keys (when running in a terminal):
          +---> POST /api/scanner/events (:8000)
 ```
 
-### Default Bin & Servo Angle Mapping
+### Bin & Servo Angle Mapping (Aligned with `ai-vision/mapper.py`)
 
 | Bin Color | Waste Stream | Diverter Servo Angle |
 |---|---|---|
-| `YELLOW` | Plastics, Aluminum Cans, Packaging | `35°` |
-| `BLUE` | Cardboard, Paper, Glass | `70°` |
+| `GREEN` | General, Paper/Cardboard & Biodegradable Waste | `10°` |
+| `YELLOW` | Infectious & Blood-Contaminated Waste | `35°` |
+| `RED` | Contaminated Recyclable Plastics & Tubing | `80°` |
 | *(Home)* | *Neutral Pass-Through Position* | *`90°`* |
-| `GREEN` | Organic & Biodegradable Food Waste | `110°` |
-| `RED` | Hazardous, Medical Sharps, E-Waste & Batteries | `145°` |
+| `WHITE` | Sharps (Needles, Syringes, Blades) | `125°` |
+| `BLUE` | Medical Glassware, Vials & Ampoules | `160°` |
 
 ### Backend Event JSON Contract (`POST /api/scanner/events`)
 
 ```json
 {
   "station_id": "ROLLER-01",
-  "item_label": "plastic_bottle",
+  "item_label": "surgical_mask",
   "confidence": 0.92,
   "bin_color": "YELLOW",
   "servo_angle": 35,
@@ -99,14 +100,15 @@ Flash `firmware/roller_diverter.ino` via Arduino IDE (install **`ESP32Servo`** f
 | Conveyor Motor Relay / MOSFET | `CTRL` | `GPIO 26` | Active-HIGH relay/driver enable |
 | Status LED | `LED` | `GPIO 2` | Onboard ESP32 blue indicator |
 | `YELLOW` Bin HC-SR04 | `TRIG` / `ECHO` | `GPIO 16` / `GPIO 34` | Use 1kΩ / 2kΩ voltage divider on 5V `ECHO` to 3.3V |
-| `BLUE` Bin HC-SR04 | `TRIG` / `ECHO` | `GPIO 17` / `GPIO 35` | Use 1kΩ / 2kΩ voltage divider on 5V `ECHO` to 3.3V |
-| `GREEN` Bin HC-SR04 | `TRIG` / `ECHO` | `GPIO 18` / `GPIO 36` | Use 1kΩ / 2kΩ voltage divider on 5V `ECHO` to 3.3V |
-| `RED` Bin HC-SR04 | `TRIG` / `ECHO` | `GPIO 19` / `GPIO 39` | Use 1kΩ / 2kΩ voltage divider on 5V `ECHO` to 3.3V |
+| `RED` Bin HC-SR04 | `TRIG` / `ECHO` | `GPIO 17` / `GPIO 35` | Use 1kΩ / 2kΩ voltage divider on 5V `ECHO` to 3.3V |
+| `WHITE` Bin HC-SR04 | `TRIG` / `ECHO` | `GPIO 18` / `GPIO 36` | Use 1kΩ / 2kΩ voltage divider on 5V `ECHO` to 3.3V |
+| `BLUE` Bin HC-SR04 | `TRIG` / `ECHO` | `GPIO 19` / `GPIO 39` | Use 1kΩ / 2kΩ voltage divider on 5V `ECHO` to 3.3V |
+| `GREEN` Bin HC-SR04 | `TRIG` / `ECHO` | `GPIO 25` / `GPIO 32` | Use 1kΩ / 2kΩ voltage divider on 5V `ECHO` to 3.3V |
 
 #### Serial Protocol (`115200` baud, newline-delimited JSON)
 - **ESP32 -> Host:** `{"event":"ITEM_DETECTED","ir_triggered":true,"timestamp_ms":12345}`
 - **Host -> ESP32:** `DIVERT 35 YELLOW` -> ESP32 sweeps servo to `35°`, holds 900 ms, returns to `90°`, reads bin ultrasonic sensor, replies `{"event":"DIVERTED","bin_color":"YELLOW","servo_angle":35,"distance_cm":28.0,"bin_fill_pct":42.5}`
-- **Host -> ESP32:** `FILL` -> replies `{"event":"FILL_LEVELS","YELLOW":42.5,"BLUE":18.0,"GREEN":61.2,"RED":10.5}`
+- **Host -> ESP32:** `FILL` -> replies `{"event":"FILL_LEVELS","YELLOW":42.5,"RED":29.0,"WHITE":14.0,"BLUE":22.5,"GREEN":31.0}`
 - **Host -> ESP32:** `HOME` / `BELT ON` / `BELT OFF` / `PING`
 
 ### 2. Direct Raspberry Pi GPIO Mode (`DRIVER_BACKEND=gpio`)
@@ -126,5 +128,5 @@ If wiring sensors directly to a Raspberry Pi (uncomment `RPi.GPIO` in `requireme
 ## Running Tests
 
 ```bash
-pytest tests/ -v
+python -m pytest tests/ -v
 ```

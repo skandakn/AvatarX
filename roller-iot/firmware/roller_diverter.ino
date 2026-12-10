@@ -11,14 +11,14 @@
  *        - `HOME`                       -> returns diverter arm to neutral 90 deg.
  *        - `BELT <ON|OFF>`              -> enables/pauses conveyor motor relay.
  *        - `PING`                       -> health check handshake.
- *   3. 4x HC-SR04 Ultrasonic Sensors monitor dustbin fill levels continuously.
+ *   3. 5x HC-SR04 Ultrasonic Sensors monitor dustbin fill levels continuously.
  *
  * Dependencies (Arduino Library Manager):
  *   - ESP32Servo by Kevin Harrington / John K. Bennett
  *
- * Note on HC-SR04 ECHO pins (GPIO 34, 35, 36, 39):
+ * Note on HC-SR04 ECHO pins (GPIO 34, 35, 36, 39, 32):
  *   ESP32 GPIOs are 3.3V-tolerant. Use a 1kOhm / 2kOhm resistor divider on each
- *   5V HC-SR04 ECHO line before connecting to GPIO 34/35/36/39.
+ *   5V HC-SR04 ECHO line before connecting to the ESP32 ECHO pins.
  */
 
 #include <Arduino.h>
@@ -30,11 +30,11 @@ static const int SERVO_PIN          = 13;  // PWM diverter servo signal (50 Hz)
 static const int CONVEYOR_RELAY_PIN = 26;  // Conveyor DC motor relay / MOSFET gate (active HIGH)
 static const int STATUS_LED_PIN     = 2;   // ESP32 onboard status LED
 
-// Bin index order: 0=YELLOW, 1=BLUE, 2=GREEN, 3=RED
-static const int NUM_BINS = 4;
-static const char* BIN_NAMES[NUM_BINS] = {"YELLOW", "BLUE", "GREEN", "RED"};
-static const int TRIG_PINS[NUM_BINS]   = {16, 17, 18, 19};  // Output-capable GPIOs
-static const int ECHO_PINS[NUM_BINS]   = {34, 35, 36, 39};  // Input-only GPIOs (via 3.3V divider)
+// Bin index order (aligned with ai-vision): 0=YELLOW, 1=RED, 2=WHITE, 3=BLUE, 4=GREEN
+static const int NUM_BINS = 5;
+static const char* BIN_NAMES[NUM_BINS] = {"YELLOW", "RED", "WHITE", "BLUE", "GREEN"};
+static const int TRIG_PINS[NUM_BINS]   = {16, 17, 18, 19, 25};  // Output-capable GPIOs
+static const int ECHO_PINS[NUM_BINS]   = {34, 35, 36, 39, 32};  // Input pins (via 3.3V divider)
 
 // -------------------- Mechanical & Sensor Calibration -----------------------
 static const int SERVO_HOME_ANGLE       = 90;

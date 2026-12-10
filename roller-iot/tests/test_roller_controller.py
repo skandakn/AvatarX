@@ -93,27 +93,29 @@ def test_watch_dir_prioritizes_new_drop_before_cycling_samples(tmp_path: Path) -
     watch.mkdir()
     samples.mkdir()
     _make_sample_png(samples / "apple_core.jpg")
-    _make_sample_png(watch / "plastic_bottle.jpg")
+    _make_sample_png(watch / "surgical_mask.jpg")
 
     source = FolderSimulatorCameraSource(watch_dir=watch, samples_dir=samples, cycle_samples=True)
     first = source.capture()
     second = source.capture()
 
-    assert first is not None and first.origin == "watch_drop" and first.filename == "plastic_bottle.jpg"
+    assert first is not None and first.origin == "watch_drop" and first.filename == "surgical_mask.jpg"
     assert second is not None and second.origin == "sample_cycle" and second.filename == "apple_core.jpg"
 
 
 def test_mock_classifier_maps_expected_bins() -> None:
-    angles = {"YELLOW": 35, "BLUE": 70, "GREEN": 110, "RED": 145}
-    res_yellow = mock_classify(b"abc", "plastic_bottle.jpg", angles)
-    res_red = mock_classify(b"def", "medical_syringe.jpg", angles)
-    res_green = mock_classify(b"ghi", "apple_core.jpg", angles)
-    res_blue = mock_classify(b"jkl", "cardboard_box.jpg", angles)
+    angles = {"GREEN": 10, "YELLOW": 35, "RED": 80, "WHITE": 125, "BLUE": 160}
+    res_yellow = mock_classify(b"abc", "surgical_mask.jpg", angles)
+    res_red = mock_classify(b"def", "plastic_bottle.jpg", angles)
+    res_white = mock_classify(b"ghi", "medical_syringe.jpg", angles)
+    res_blue = mock_classify(b"jkl", "glass_vial.jpg", angles)
+    res_green = mock_classify(b"mno", "apple_core.jpg", angles)
 
     assert res_yellow.bin_color == "YELLOW" and res_yellow.servo_angle == 35
-    assert res_red.bin_color == "RED" and res_red.servo_angle == 145
-    assert res_green.bin_color == "GREEN" and res_green.servo_angle == 110
-    assert res_blue.bin_color == "BLUE" and res_blue.servo_angle == 70
+    assert res_red.bin_color == "RED" and res_red.servo_angle == 80
+    assert res_white.bin_color == "WHITE" and res_white.servo_angle == 125
+    assert res_blue.bin_color == "BLUE" and res_blue.servo_angle == 160
+    assert res_green.bin_color == "GREEN" and res_green.servo_angle == 10
 
 
 def test_esp32_serial_driver_protocol() -> None:
@@ -144,12 +146,28 @@ def test_controller_state_machine_and_payload_contract(tmp_path: Path) -> None:
             body = self.rfile.read(length)
             if self.path == "/api/vision/classify":
                 vision_calls.append(body)
+                # Exercise Member 1's exact ClassifyResponse contract
                 payload = json.dumps(
                     {
-                        "item_label": "plastic_bottle",
-                        "confidence": 0.92,
-                        "bin_color": "YELLOW",
-                        "servo_angle": 35,
+                        "request_id": "req-123",
+                        "engine": "yolov8",
+                        "inference_ms": 14.2,
+                        "image_size": {"width": 64, "height": 64},
+                        "primary_bin": "YELLOW",
+                        "primary_servo_angle": 35,
+                        "primary_disposal_instruction": "Deposit in YELLOW biohazard bag.",
+                        "items": [
+                            {
+                                "label": "surgical_mask",
+                                "raw_class": "mask",
+                                "confidence": 0.92,
+                                "bbox": [10, 10, 50, 50],
+                                "bin_color": "YELLOW",
+                                "servo_angle": 35,
+                                "category": "Infectious & Blood-Contaminated Waste",
+                                "disposal_instruction": "Deposit in YELLOW biohazard bag.",
+                            }
+                        ],
                     }
                 ).encode("utf-8")
                 self.send_response(200)
@@ -221,7 +239,7 @@ def test_controller_state_machine_and_payload_contract(tmp_path: Path) -> None:
             "timestamp",
         }
         assert ev["station_id"] == "ROLLER-01"
-        assert ev["item_label"] == "plastic_bottle"
+        assert ev["item_label"] == "surgical_mask"
         assert ev["confidence"] == 0.92
         assert ev["bin_color"] == "YELLOW"
         assert ev["servo_angle"] == 35

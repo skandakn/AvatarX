@@ -7,7 +7,7 @@ import logging
 import time
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Dict, Mapping, Optional, Tuple
+from typing import Any, Dict, List, Mapping, Optional, Tuple
 
 import requests
 
@@ -15,45 +15,53 @@ from config import DEFAULT_BIN_ANGLES, RollerConfig
 
 LOGGER = logging.getLogger("roller_iot.vision")
 
-# Keyword -> (normalized_label, bin_color)
+# Aligned with ai-vision/mapper.py 5-bin biomedical & municipal waste taxonomy:
+#   YELLOW (35)  : Infectious / blood-contaminated & hazardous items
+#   RED    (80)  : Contaminated recyclable plastics & tubing
+#   WHITE  (125) : Sharps (syringes, needles, blades)
+#   BLUE   (160) : Glassware, vials & ampoules
+#   GREEN  (10)  : General, paper/cardboard & biodegradable waste
 KEYWORD_CLASS_MAP: Dict[str, Tuple[str, str]] = {
-    "plastic": ("plastic_bottle", "YELLOW"),
-    "bottle": ("plastic_bottle", "YELLOW"),
-    "wrapper": ("snack_wrapper", "YELLOW"),
-    "can": ("aluminum_can", "YELLOW"),
-    "aluminum": ("aluminum_can", "YELLOW"),
-    "metal": ("metal_can", "YELLOW"),
-    "pharma": ("pharmaceutical_blister", "YELLOW"),
-    "cardboard": ("cardboard_box", "BLUE"),
-    "box": ("cardboard_box", "BLUE"),
-    "paper": ("paper_sheet", "BLUE"),
-    "newspaper": ("newspaper", "BLUE"),
-    "glass": ("glass_jar", "BLUE"),
-    "jar": ("glass_jar", "BLUE"),
-    "cup": ("paper_cup", "BLUE"),
+    "blooded": ("blooded_cotton", "YELLOW"),
+    "cotton": ("blooded_cotton", "YELLOW"),
+    "gauze": ("gauze", "YELLOW"),
+    "bandage": ("bandage", "YELLOW"),
+    "mask": ("surgical_mask", "YELLOW"),
+    "swab": ("swab", "YELLOW"),
+    "battery": ("battery_pack", "YELLOW"),
+    "hazard": ("hazardous_medical", "YELLOW"),
+    "plastic": ("plastic_bottle", "RED"),
+    "bottle": ("plastic_bottle", "RED"),
+    "iv_tube": ("iv_tube", "RED"),
+    "tubing": ("iv_tube", "RED"),
+    "glove": ("latex_gloves", "RED"),
+    "wrapper": ("plastic_bag", "RED"),
+    "syringe": ("syringe", "WHITE"),
+    "needle": ("needle", "WHITE"),
+    "sharp": ("sharps", "WHITE"),
+    "scalpel": ("scalpel", "WHITE"),
+    "blade": ("surgical_blade", "WHITE"),
+    "vial": ("glass_vial", "BLUE"),
+    "ampoule": ("ampoule", "BLUE"),
+    "glass": ("glass_bottle", "BLUE"),
+    "jar": ("glass_bottle", "BLUE"),
     "apple": ("apple_core", "GREEN"),
     "banana": ("banana_peel", "GREEN"),
-    "food": ("food_scrap", "GREEN"),
+    "food": ("food_waste", "GREEN"),
     "organic": ("organic_waste", "GREEN"),
-    "leaf": ("garden_waste", "GREEN"),
-    "compost": ("organic_waste", "GREEN"),
-    "tea": ("tea_bag", "GREEN"),
-    "syringe": ("medical_syringe", "RED"),
-    "sharp": ("medical_syringe", "RED"),
-    "medical": ("medical_waste", "RED"),
-    "chemo": ("trace_chemo", "RED"),
-    "battery": ("battery_pack", "RED"),
-    "ewaste": ("e_waste_device", "RED"),
-    "cable": ("e_waste_cable", "RED"),
-    "mask": ("soiled_mask", "RED"),
-    "hazard": ("hazardous_waste", "RED"),
+    "cardboard": ("cardboard_box", "GREEN"),
+    "box": ("cardboard_box", "GREEN"),
+    "paper": ("scrap_paper", "GREEN"),
+    "can": ("aluminum_can", "GREEN"),
+    "aluminum": ("aluminum_can", "GREEN"),
 }
 
 FALLBACK_CLASSES: Tuple[Tuple[str, str], ...] = (
-    ("plastic_bottle", "YELLOW"),
-    ("cardboard_box", "BLUE"),
-    ("apple_core", "GREEN"),
-    ("battery_pack", "RED"),
+    ("surgical_mask", "YELLOW"),
+    ("plastic_bottle", "RED"),
+    ("syringe", "WHITE"),
+    ("glass_vial", "BLUE"),
+    ("organic_waste", "GREEN"),
 )
 
 
@@ -74,14 +82,37 @@ def infer_bin_for_label(label: str) -> str:
     for keyword, (_, bin_color) in KEYWORD_CLASS_MAP.items():
         if keyword in normalized:
             return bin_color
-    return "YELLOW"
+    return "GREEN"
+
+
+def _extract_primary_item(items: Any, target_bin: Optional[str]) -> Optional[Mapping[str, Any]]:
+    if not isinstance(items, list) or not items:
+        return None
+    dict_items: List[Mapping[str, Any]] = [it for it in items if isinstance(it, Mapping)]
+    if not dict_items:
+        return None
+    if target_bin:
+        matching = [
+            it for it in dict_items
+            if str(it.get("bin_color", "")).strip().upper() == target_bin
+        ]
+        if matching:
+            return max(matching, key=lambda it: float(it.get("confidence", 0.0) or 0.0))
+    return max(dict_items, key=lambda it: float(it.get("confidence", 0.0) or 0.0))
 
 
 def _normalize_api_response(
-    payload: Mapping[str, object],
+    payload: Mapping[str, Any],
     bin_angles: Mapping[str, int],
 ) -> ClassificationResult:
+    raw_bin = payload.get("primary_bin") or payload.get("bin_color") or payload.get("bin")
+    primary_bin = str(raw_bin).strip().upper() if raw_bin else None
+
+    primary_item = _extract_primary_item(payload.get("items"), primary_bin)
+
     raw_label = (
+        (primary_item.get("label") or primary_item.get("raw_class")) if primary_item else None
+    ) or (
         payload.get("item_label")
         or payload.get("label")
         or payload.get("class_name")
@@ -91,18 +122,30 @@ def _normalize_api_response(
     )
     item_label = str(raw_label).strip()
 
-    raw_conf = payload.get("confidence", payload.get("score", 0.9))
+    raw_conf = (
+        primary_item.get("confidence") if primary_item and primary_item.get("confidence") is not None
+        else payload.get("confidence", payload.get("score", 0.85))
+    )
     try:
         confidence = max(0.0, min(1.0, round(float(raw_conf), 4)))
     except (TypeError, ValueError):
-        confidence = 0.9
+        confidence = 0.85
 
-    raw_bin = payload.get("bin_color") or payload.get("bin")
-    bin_color = str(raw_bin).strip().upper() if raw_bin else infer_bin_for_label(item_label)
+    bin_color = primary_bin or (
+        str(primary_item.get("bin_color", "")).strip().upper() if primary_item else ""
+    ) or infer_bin_for_label(item_label)
     if bin_color not in bin_angles:
         bin_color = infer_bin_for_label(item_label)
 
-    raw_angle = payload.get("servo_angle", payload.get("angle"))
+    raw_angle = (
+        payload.get("primary_servo_angle")
+        if payload.get("primary_servo_angle") is not None
+        else (
+            primary_item.get("servo_angle")
+            if primary_item and primary_item.get("servo_angle") is not None
+            else payload.get("servo_angle", payload.get("angle"))
+        )
+    )
     if raw_angle is not None:
         try:
             servo_angle = int(round(float(raw_angle)))

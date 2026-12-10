@@ -172,16 +172,18 @@ class SimulatorDriver(BaseActuatorDriver):
             initial_fills
             or {
                 "YELLOW": 38.0,
-                "BLUE": 24.5,
+                "RED": 29.0,
+                "WHITE": 14.0,
+                "BLUE": 22.5,
                 "GREEN": 31.0,
-                "RED": 14.0,
             }
         )
         self._increment_by_bin: Dict[str, float] = {
             "YELLOW": 4.5,
-            "BLUE": 3.8,
+            "RED": 4.0,
+            "WHITE": 3.0,
+            "BLUE": 3.5,
             "GREEN": 4.2,
-            "RED": 3.0,
         }
 
     def wait_for_trigger(self, timeout_seconds: float) -> bool:
