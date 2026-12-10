@@ -1,0 +1,22 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Leaflet container z-index & dark theme polish */
+.leaflet-container {
+  font-family: inherit;
+  background-color: #0f172a;
+}
+
+@keyframes siren-flash {
+  0%, 100% {
+    background-color: rgba(185, 28, 28, 0.95);
+  }
+  50% {
+    background-color: rgba(239, 68, 68, 0.98);
+  }
+}
+
+.animate-siren-flash {
+  animation: siren-flash 0.55s ease-in-out infinite;
+}
